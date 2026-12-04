@@ -4,7 +4,7 @@ import { NATIVE, pushState, enablePush, onPushTap, shareFile, printPage, onBack,
 import { webPushReady, webPushToken } from './webpush.js';
 import { VIDEO_GROUPS, videoUrl, TAICHI_VIDEOS } from './videos.js';
 import {
-  $, $$, esc, TYPES, GRADES, AUDIENCES, CLASS_CHATS, CLASS_JOURNALS, classesFor, classChatName, renderYear, legendHTML, upcoming, loadCalendar, messageHTML, wireEdits, editing, licenceHTML, taichiRecordHTML, taichiLevelName, MEDALS, medalHTML, threadId, senseiList,
+  $, $$, esc, TYPES, GRADES, AUDIENCES, CLASS_CHATS, CLASS_JOURNALS, classesFor, classChatName, renderYear, legendHTML, upcoming, loadCalendar, messageHTML, wireEdits, editing, licenceHTML, taichiRecordHTML, taichiLevelName, studentNoText, MEDALS, medalHTML, threadId, senseiList,
   calendarYears, isRelevant, noticeIsFor, homeworkIsFor, myAudiences, longDate, shortDate, whenText, timeAgo, todayKey, icsFor, download,
   toast, busy, registerSW, DEFAULT_FEES, FEE_GROUPS, feeLevel, money, paypalLink, agreedFee,
   monthKey, monthName, countsAsPaid, paysPerLesson, payMethod, keyOf, LICENCE_BELTS, dateOf,
@@ -234,7 +234,7 @@ async function enter(user) {
   state.stops.push(api.watchProfile(user.uid, onProfile));
   state.stops.push(api.watchMyPayments(user.uid, list => { state.payments = list; if (state.view === 'pay') drawPayStatus(); }));
   state.stops.push(api.watchLicence(user.uid, l => { state.licence = l; if (state.view === 'licence') drawLicence(); }));
-  state.stops.push(api.watchTaichi(user.uid, r => { state.taichi = r; if (state.view === 'taichirecord') drawTaichiRecord(); }));
+  state.stops.push(api.watchTaichi(user.uid, r => { state.taichi = r; drawSideSub(); if (state.view === 'taichirecord') drawTaichiRecord(); }));
   state.stops.push(api.watchMyAwards(user.uid, list => onList('awards', list)));
   state.stops.push(api.watchMyResults(user.uid, list => onList('results', list)));
   state.stops.push(api.watchMyAttendance(user.uid, list => { state.attended = list; if (state.view === 'attendance') drawAttendance(); if (state.view === 'calendar') drawCalendar(); }));
@@ -256,6 +256,9 @@ function onProfile(p) {
   if (blocked(p)) { stopAll(); return; }
   if (state.member) { watchGroups(); watchClassChats(); }
   fillProfile($('#form-profile'), state.profile);
+  drawSideSub();                                   // e.g. a student number handed out when Sensei accepts
+  if (state.view === 'licence') drawLicence();
+  if (state.view === 'taichirecord') drawTaichiRecord();
   drawBlocked();
   if (state.member && state.view === 'menu') drawMenu();
   if (state.view === 'pay' && (!!p.feesExempt !== !!state.wasExempt || !!p.directDebit !== !!state.wasDD || p.payPlan !== state.wasPlan || p.monthlyFee !== state.wasFee || p.grade !== oldBelt)) drawPay();
@@ -937,7 +940,7 @@ function drawHome() {
   const p = state.profile;
   $('#hero-dojo').innerHTML = `${esc(p.dojo === 'epping' ? 'Epping' : p.dojo === 'both' ? 'Ilford & Epping' : 'Ilford')} <span aria-hidden="true">›</span>`;
   $('#side-name').textContent = p.name || '';
-  $('#side-belt').textContent = GRADES[p.grade] || '';
+  drawSideSub();
   // The kata row is for Karate students (and anyone who hasn't chosen their classes yet).
   $('#home-kata').hidden = !(!classesFor(p).length || classesFor(p).includes('karate'));
   const taichi = classesFor(p).includes('taichi');
@@ -1235,6 +1238,17 @@ installButtons();
   }
   api.onAuth(onAuth);
 })();
+
+// Under the student's name in the menu (and on the profile): their belt for Karate, their level for Tai Chi,
+// and their student number.
+function drawSideSub() {
+  const p = state.profile; if (!p) return;
+  const cls = classesFor(p), karate = !cls.length || cls.includes('karate'), lvl = state.taichi && taichiLevelName(state.taichi.level);
+  const parts = [karate ? GRADES[p.grade] || '' : '', cls.includes('taichi') ? 'Tai Chi' + (lvl ? ' · ' + lvl : '') : ''].filter(Boolean);
+  const no = studentNoText(p.studentNo);
+  $('#side-belt').innerHTML = esc(parts.join(' · ')) + (no ? `<span class="side-no">Student no. ${esc(no)}</span>` : '');
+  $('#profile-no').hidden = !no; $('#profile-no').textContent = no ? 'Student number ' + no : '';
+}
 
 // ---- My Tai Chi record: the level Sensei has set, with the syllabus for every level ----
 function drawTaichiRecord() {
