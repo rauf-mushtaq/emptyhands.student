@@ -2,7 +2,7 @@ import { backend, DEMO, isCoach, errorText } from './backend.js';
 import { COACH_URL, STUDENT_URL, SITE_URL, OWNER_EMAILS, RECOMMENDED, PAYPAL_AUTO_TRACK, firebaseConfig } from './config.js';
 import { NATIVE, pushState, enablePush, onPushTap, shareFile, printPage, onBack, leaveApp, onResume } from './native.js';
 import { webPushReady, webPushToken } from './webpush.js';
-import { VIDEO_GROUPS, videoUrl } from './videos.js';
+import { VIDEO_GROUPS, videoUrl, TAICHI_VIDEOS } from './videos.js';
 import {
   $, $$, esc, TYPES, GRADES, AUDIENCES, CLASS_CHATS, CLASS_JOURNALS, classesFor, classChatName, renderYear, legendHTML, upcoming, loadCalendar, messageHTML, wireEdits, editing, licenceHTML, MEDALS, medalHTML, threadId, senseiList,
   calendarYears, isRelevant, noticeIsFor, homeworkIsFor, myAudiences, longDate, shortDate, whenText, timeAgo, todayKey, icsFor, download,
@@ -10,7 +10,7 @@ import {
   monthKey, monthName, countsAsPaid, paysPerLesson, payMethod, keyOf, LICENCE_BELTS, dateOf,
 } from './common.js';
 
-const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'pay', 'licence', 'results', 'medals', 'attendance', 'profile'];
+const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'taichi', 'pay', 'licence', 'results', 'medals', 'attendance', 'profile'];
 const state = {
   user: null, profile: null, notices: [], thread: [], chat: null, cal: null,
   group: [], journal: [], homework: [], awards: [], channel: 'notices',
@@ -56,6 +56,7 @@ function show(id) {
   if (id === 'notices') id = 'menu'; // old links
   $('#loading').hidden = true;
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + id; });
+  if (id !== 'taichi') $$('#taichi-list video').forEach(v => v.pause());   // stop a Tai Chi video when leaving its page
   const signedIn = !['auth', 'message'].includes(id);
   $('#tabbar').hidden = !signedIn;
   document.body.classList.toggle('has-tabbar', signedIn);
@@ -857,6 +858,25 @@ $('#kata-row').innerHTML = homeVideos.videos.map(k => kataCard(k, homeVideos.by)
 $('#kata-groups').innerHTML = VIDEO_GROUPS.map(g => `<section class="kata-group"><h2>${esc(g.title)}</h2>${g.by ? `<p class="muted fine">${esc(g.by)}</p>` : ''}
   <div class="kata-grid">${g.videos.map(k => kataCard(k, g.by)).join('')}</div></section>`).join('');
 
+// Tai Chi videos: a row on Home for Tai Chi students, and the Tai Chi videos page, where each video plays in the app
+const taichiCard = v => `<button type="button" class="kata-card" data-go="taichi" aria-label="${esc(v.name)}: watch in the app">
+    <span class="kata-tile" aria-hidden="true"><span class="kata-jp kata-jp--stack" lang="ja">${[...v.jp].map(c => `<span>${esc(c)}</span>`).join('')}</span><span class="kata-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
+    <b>${esc(v.name)}</b><small>${esc(v.length)} · watch in the app</small></button>`;
+$('#taichi-row').innerHTML = TAICHI_VIDEOS.map(taichiCard).join('');
+$('#taichi-list').innerHTML = TAICHI_VIDEOS.map(v => `<article class="card tc-video">
+    <video controls playsinline preload="metadata" poster="${esc(v.poster)}" src="${esc(v.file)}"></video>
+    <div class="tc-body">
+      <p class="eyebrow">${esc(v.style)} · ${esc(v.length)}</p>
+      <h2>${esc(v.name)} <span lang="ja">${esc(v.jp)}</span></h2>
+      <p>${esc(v.about)}</p>
+      <ul class="tc-key">
+        <li><i class="tc-dot"></i>Red points: the crown, the palms, the Dantian and the soles of the feet</li>
+        <li><i class="tc-trail"></i>Gold trails: the path of each hand</li>
+        <li><i class="tc-arrow"></i>Arrow: lift through the crown and keep the posture upright</li>
+      </ul>
+    </div>
+  </article>`).join('');
+
 let heroTimer;
 function heroSlides() {
   const p = state.profile;
@@ -918,6 +938,8 @@ function drawHome() {
   $('#side-belt').textContent = GRADES[p.grade] || '';
   // The kata row is for Karate students (and anyone who hasn't chosen their classes yet).
   $('#home-kata').hidden = !(!classesFor(p).length || classesFor(p).includes('karate'));
+  const taichi = classesFor(p).includes('taichi');
+  $('#home-taichi').hidden = !taichi; $('#side-taichi').hidden = !taichi;
   drawHero();
 
   const days = state.homeDays || (state.cal && state.cal.days) || {};

@@ -99,6 +99,11 @@
       <h2 class="sec-title">Latest from Sensei <button class="linkish" data-go="menu">See all</button></h2>
       <div id="home-notices"></div>
 
+      <div id="home-taichi" hidden>
+        <h2 class="sec-title">Tai Chi videos <button class="linkish" data-go="taichi">See all</button></h2>
+        <div class="kata-row" id="taichi-row"></div>
+      </div>
+
       <div id="home-kata" hidden>
         <h2 class="sec-title">Kata videos <button class="linkish" data-go="videos">See all</button></h2>
         <div class="kata-row" id="kata-row"></div>
@@ -115,7 +120,7 @@
       <button type="button" class="hero-round" id="menu-close" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <nav class="side-links">
       <button data-go="home">Home</button><button data-go="calendar">Calendar</button><button data-go="menu">EmptyHands chats</button>
-      <button data-go="homework">Homework</button><button data-go="syllabus">Syllabus</button><button data-go="videos">Karate videos</button><button data-go="pay">Pay fees</button>
+      <button data-go="homework">Homework</button><button data-go="syllabus">Syllabus</button><button data-go="videos">Karate videos</button><button data-go="taichi" id="side-taichi" hidden>Tai Chi videos</button><button data-go="pay">Pay fees</button>
       <button data-go="attendance">My attendance</button><button data-go="results">My gradings</button><button data-go="medals">My medals</button><button data-go="licence">My licence</button><button data-go="profile">Profile &amp; notifications</button>
       <a href="https://emptyhands.co.uk/" target="_blank" rel="noopener">EmptyHands website</a>
     </nav>
@@ -234,6 +239,14 @@
     </div>
     <p class="muted fine">Kihon, kata and kumite to practise at home. Tap a video to watch it on YouTube.</p>
     <div id="kata-groups"></div>
+  </section>
+
+  <!-- Tai Chi videos: played in the app -->
+  <section class="view" id="view-taichi" hidden>
+    <div class="view-head">
+      <div><p class="eyebrow">Practise at home</p><h1>Tai Chi videos</h1></div>
+    </div>
+    <div id="taichi-list"></div>
   </section>
 
   <!-- Pay fees: card / Apple Pay / Google Pay (Stripe) and PayPal -->

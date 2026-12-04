@@ -50,3 +50,13 @@ export const VIDEO_GROUPS = [
   },
 ];
 export const videoUrl = v => `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}${v.t ? `&t=${v.t}s` : ''}`;
+
+// Tai Chi videos for Tai Chi students, played inside the app (files in assets/video). Shown on the Tai Chi
+// videos page and as a row on Home for students in the Tai Chi class.
+export const TAICHI_VIDEOS = [
+  {
+    name: 'MDA Foundation Form', jp: '太極拳', file: 'assets/video/mda-foundation-form.mp4', poster: 'assets/img/taichi/mda-foundation-form.jpg',
+    length: '3 min 8 s', style: 'Yang style · MDA',
+    about: 'The whole Foundation Form from start to finish, drawn from a recording of the form. Follow along at your own pace: the gold trails show the path of the hands, and the red trace follows the Dantian, the centre of the body.',
+  },
+];
