@@ -838,7 +838,7 @@ $('#hw-list').addEventListener('change', async e => {
 // ---- home: hero highlights, quick actions, schedule, latest and explore ----
 const EXPLORE = [
   { img: 'syllabus.webp', title: 'Karate syllabus', sub: '10th kyu to Shodan', go: 'syllabus' },
-  { img: 'tiger.webp', title: 'Watch: ' + RECOMMENDED.name, sub: 'Kata to practise at home', href: RECOMMENDED.url },
+  { img: 'tiger.webp', title: 'Watch: ' + RECOMMENDED.name, sub: 'Kata to practise at home', href: RECOMMENDED.url, karate: true },
   { img: 'taichi.webp', title: 'Tai Chi at EmptyHands', sub: 'Balance and calm', href: SITE_URL + 'tai-chi.html' },
   { img: 'yoga.webp', title: 'Yoga', sub: 'Flexibility and wellbeing', href: SITE_URL + 'yoga.html' },
   { img: 'students.webp', title: 'Our students', sub: 'Stories from the dojo', href: SITE_URL + 'testimonials.html' },
@@ -847,7 +847,7 @@ const EXPLORE = [
 $('#explore').innerHTML = EXPLORE.map(x => {
   const inner = `<img src="assets/img/explore/${x.img}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span>`;
   return x.go ? `<button type="button" class="explore-card" data-go="${x.go}"${x.go === 'syllabus' ? ' data-karate-only' : ''}>${inner}</button>`
-    : `<a class="explore-card" href="${esc(x.href)}" target="_blank" rel="noopener">${inner}</a>`;
+    : `<a class="explore-card" href="${esc(x.href)}" target="_blank" rel="noopener"${x.karate ? ' data-karate-only' : ''}>${inner}</a>`;
 }).join('');
 
 // Karate videos: one group (the red to black belt kata) as a row on Home for Karate students,
@@ -946,7 +946,7 @@ function drawHome() {
   const karate = !classesFor(p).length || classesFor(p).includes('karate');
   $('#quick-taichirecord').hidden = !taichi; $('#side-taichirecord').hidden = !taichi;
   $('#quick-licence').hidden = !karate; $('#side-licence').hidden = !karate;
-  $$('[data-karate-only]').forEach(el => { el.hidden = !karate; });   // the Karate syllabus: Home card, menu link, Explore card
+  $$('[data-karate-only]').forEach(el => { el.hidden = !karate; });   // Karate only: syllabus, gradings and Karate videos
   drawHero();
 
   const days = state.homeDays || (state.cal && state.cal.days) || {};
