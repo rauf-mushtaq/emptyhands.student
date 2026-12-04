@@ -4,13 +4,13 @@ import { NATIVE, pushState, enablePush, onPushTap, shareFile, printPage, onBack,
 import { webPushReady, webPushToken } from './webpush.js';
 import { VIDEO_GROUPS, videoUrl, TAICHI_VIDEOS } from './videos.js';
 import {
-  $, $$, esc, TYPES, GRADES, AUDIENCES, CLASS_CHATS, CLASS_JOURNALS, classesFor, classChatName, renderYear, legendHTML, upcoming, loadCalendar, messageHTML, wireEdits, editing, licenceHTML, MEDALS, medalHTML, threadId, senseiList,
+  $, $$, esc, TYPES, GRADES, AUDIENCES, CLASS_CHATS, CLASS_JOURNALS, classesFor, classChatName, renderYear, legendHTML, upcoming, loadCalendar, messageHTML, wireEdits, editing, licenceHTML, taichiRecordHTML, taichiLevelName, MEDALS, medalHTML, threadId, senseiList,
   calendarYears, isRelevant, noticeIsFor, homeworkIsFor, myAudiences, longDate, shortDate, whenText, timeAgo, todayKey, icsFor, download,
   toast, busy, registerSW, DEFAULT_FEES, FEE_GROUPS, feeLevel, money, paypalLink, agreedFee,
   monthKey, monthName, countsAsPaid, paysPerLesson, payMethod, keyOf, LICENCE_BELTS, dateOf,
 } from './common.js';
 
-const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'taichi', 'pay', 'licence', 'results', 'medals', 'attendance', 'profile'];
+const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'taichi', 'pay', 'licence', 'taichirecord', 'results', 'medals', 'attendance', 'profile'];
 const state = {
   user: null, profile: null, notices: [], thread: [], chat: null, cal: null,
   group: [], journal: [], homework: [], awards: [], channel: 'notices',
@@ -69,6 +69,7 @@ function show(id) {
   if (id === 'homework') drawHomework();
   if (id === 'pay') drawPay();
   if (id === 'licence') drawLicence();
+  if (id === 'taichirecord') drawTaichiRecord();
   if (id === 'medals') drawMedals();
   if (id === 'results') drawResults();
   if (id === 'attendance') drawAttendance();
@@ -233,6 +234,7 @@ async function enter(user) {
   state.stops.push(api.watchProfile(user.uid, onProfile));
   state.stops.push(api.watchMyPayments(user.uid, list => { state.payments = list; if (state.view === 'pay') drawPayStatus(); }));
   state.stops.push(api.watchLicence(user.uid, l => { state.licence = l; if (state.view === 'licence') drawLicence(); }));
+  state.stops.push(api.watchTaichi(user.uid, r => { state.taichi = r; if (state.view === 'taichirecord') drawTaichiRecord(); }));
   state.stops.push(api.watchMyAwards(user.uid, list => onList('awards', list)));
   state.stops.push(api.watchMyResults(user.uid, list => onList('results', list)));
   state.stops.push(api.watchMyAttendance(user.uid, list => { state.attended = list; if (state.view === 'attendance') drawAttendance(); if (state.view === 'calendar') drawCalendar(); }));
@@ -940,6 +942,10 @@ function drawHome() {
   $('#home-kata').hidden = !(!classesFor(p).length || classesFor(p).includes('karate'));
   const taichi = classesFor(p).includes('taichi');
   $('#home-taichi').hidden = !taichi; $('#side-taichi').hidden = !taichi;
+  // Tai Chi students have a Tai Chi record; the belt licence is for Karate (shown unless they only do other classes)
+  const karate = !classesFor(p).length || classesFor(p).includes('karate');
+  $('#quick-taichirecord').hidden = !taichi; $('#side-taichirecord').hidden = !taichi;
+  $('#quick-licence').hidden = !karate; $('#side-licence').hidden = !karate;
   drawHero();
 
   const days = state.homeDays || (state.cal && state.cal.days) || {};
@@ -1228,6 +1234,19 @@ installButtons();
   }
   api.onAuth(onAuth);
 })();
+
+// ---- My Tai Chi record: the level Sensei has set, with the syllabus for every level ----
+function drawTaichiRecord() {
+  $('#tc-sheet').innerHTML = taichiRecordHTML(state.taichi, { ...state.profile, email: state.user.email });
+  const lv = state.taichi && taichiLevelName(state.taichi.level);
+  $('#tc-note').textContent = lv
+    ? `Your level is set by Sensei. You’re working on ${lv}: practise everything listed for it, and ask Sensei if anything isn’t clear.`
+    : 'Sensei hasn’t set your Tai Chi level yet. It will appear here once they have. Until then, the Beginner syllabus is where everyone starts.';
+}
+$('#tc-print').addEventListener('click', async () => {
+  if (!NATIVE) return print();
+  try { await printPage('EmptyHands Tai Chi record'); } catch (err) { console.warn(err); toast('Couldn’t open the print screen. Please try again.', 'bad'); }
+});
 
 // ---- My licence: details and belt record, filled in by Sensei ----
 function drawLicence() {
