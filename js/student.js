@@ -846,7 +846,7 @@ const EXPLORE = [
 ];
 $('#explore').innerHTML = EXPLORE.map(x => {
   const inner = `<img src="assets/img/explore/${x.img}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span>`;
-  return x.go ? `<button type="button" class="explore-card" data-go="${x.go}">${inner}</button>`
+  return x.go ? `<button type="button" class="explore-card" data-go="${x.go}"${x.go === 'syllabus' ? ' data-karate-only' : ''}>${inner}</button>`
     : `<a class="explore-card" href="${esc(x.href)}" target="_blank" rel="noopener">${inner}</a>`;
 }).join('');
 
@@ -946,6 +946,7 @@ function drawHome() {
   const karate = !classesFor(p).length || classesFor(p).includes('karate');
   $('#quick-taichirecord').hidden = !taichi; $('#side-taichirecord').hidden = !taichi;
   $('#quick-licence').hidden = !karate; $('#side-licence').hidden = !karate;
+  $$('[data-karate-only]').forEach(el => { el.hidden = !karate; });   // the Karate syllabus: Home card, menu link, Explore card
   drawHero();
 
   const days = state.homeDays || (state.cal && state.cal.days) || {};
