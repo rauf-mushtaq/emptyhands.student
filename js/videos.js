@@ -3,6 +3,8 @@
 // on Home. Each one opens on YouTube (the phone's YouTube app or browser), so nothing from YouTube
 // loads inside the app. id: the YouTube video id; t: start this many seconds in; jp: the name in
 // Japanese, for the card.
+import { STUDENT_URL } from './config.js';
+
 const KANAZAWA = 'Hirokazu Kanazawa Sensei, Shotokan (SKIF)';
 export const VIDEO_GROUPS = [
   {
@@ -50,6 +52,21 @@ export const VIDEO_GROUPS = [
   },
 ];
 export const videoUrl = v => `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}${v.t ? `&t=${v.t}s` : ''}`;
+
+// Videos and their cover pictures that play inside the app. The phone apps don't carry these files
+// (mobile/build.mjs leaves them out to keep the apps small), so there they stream from the live app.
+export const mediaUrl = path => (window.Capacitor ? STUDENT_URL : '') + path;
+
+// Yudansha: clips from our students' black belt gradings, played inside the app (files in assets/video).
+// Karate students only: the Yudansha tile on Home and the Yudansha page.
+export const YUDANSHA_VIDEOS = [
+  { name: 'Leila', grading: 'Nidan grading', jp: '二段', length: '30 s',
+    file: 'assets/video/yudansha-leila-nidan.mp4', poster: 'assets/img/yudansha/yudansha-leila-nidan.jpg' },
+  { name: 'Rauf', grading: 'Shodan grading', jp: '初段', length: '30 s',
+    file: 'assets/video/yudansha-rauf-shodan.mp4', poster: 'assets/img/yudansha/yudansha-rauf-shodan.jpg' },
+  { name: 'Dhillon', grading: 'Nidan grading', jp: '二段', length: '30 s',
+    file: 'assets/video/yudansha-dhillon-nidan.mp4', poster: 'assets/img/yudansha/yudansha-dhillon-nidan.jpg' },
+];
 
 // Tai Chi videos for Tai Chi students, played inside the app (files in assets/video). Shown on the Tai Chi
 // videos page and as a row on Home for students in the Tai Chi class.

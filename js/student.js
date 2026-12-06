@@ -2,7 +2,7 @@ import { backend, DEMO, isCoach, errorText } from './backend.js';
 import { COACH_URL, STUDENT_URL, SITE_URL, OWNER_EMAILS, RECOMMENDED, PAYPAL_AUTO_TRACK, firebaseConfig } from './config.js';
 import { NATIVE, pushState, enablePush, onPushTap, shareFile, printPage, onBack, leaveApp, onResume } from './native.js';
 import { webPushReady, webPushToken } from './webpush.js';
-import { VIDEO_GROUPS, videoUrl, TAICHI_VIDEOS } from './videos.js';
+import { VIDEO_GROUPS, videoUrl, TAICHI_VIDEOS, YUDANSHA_VIDEOS, mediaUrl } from './videos.js';
 import {
   $, $$, esc, TYPES, GRADES, AUDIENCES, CLASS_CHATS, CLASS_JOURNALS, classesFor, classChatName, renderYear, legendHTML, upcoming, loadCalendar, messageHTML, wireEdits, editing, licenceHTML, taichiRecordHTML, taichiLevelName, studentNoText, MEDALS, medalHTML, threadId, senseiList,
   calendarYears, isRelevant, noticeIsFor, homeworkIsFor, myAudiences, longDate, shortDate, whenText, timeAgo, todayKey, icsFor, download,
@@ -10,7 +10,7 @@ import {
   monthKey, monthName, countsAsPaid, paysPerLesson, payMethod, keyOf, LICENCE_BELTS, dateOf,
 } from './common.js';
 
-const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'taichi', 'pay', 'licence', 'taichirecord', 'results', 'medals', 'attendance', 'profile'];
+const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'yudansha', 'taichi', 'pay', 'licence', 'taichirecord', 'results', 'medals', 'attendance', 'profile'];
 const state = {
   user: null, profile: null, notices: [], thread: [], chat: null, cal: null,
   group: [], journal: [], homework: [], awards: [], channel: 'notices',
@@ -56,7 +56,7 @@ function show(id) {
   if (id === 'notices') id = 'menu'; // old links
   $('#loading').hidden = true;
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + id; });
-  if (id !== 'taichi') $$('#taichi-list video').forEach(v => v.pause());   // stop a Tai Chi video when leaving its page
+  $$('.view[hidden] video').forEach(v => v.pause());   // stop a Tai Chi or Yudansha video when leaving its page
   const signedIn = !['auth', 'message'].includes(id);
   $('#tabbar').hidden = !signedIn;
   document.body.classList.toggle('has-tabbar', signedIn);
@@ -869,7 +869,7 @@ const taichiCard = v => `<button type="button" class="kata-card" data-go="taichi
     <b>${esc(v.name)}</b><small>${esc(v.length)} · watch in the app</small></button>`;
 $('#taichi-row').innerHTML = TAICHI_VIDEOS.map(taichiCard).join('');
 $('#taichi-list').innerHTML = TAICHI_VIDEOS.map(v => `<article class="card tc-video">
-    <video controls playsinline preload="metadata" poster="${esc(v.poster)}" src="${esc(v.file)}"></video>
+    <video controls playsinline preload="metadata" poster="${esc(mediaUrl(v.poster))}" src="${esc(mediaUrl(v.file))}"></video>
     <div class="tc-body">
       <p class="eyebrow">${esc(v.style)} · ${esc(v.length)}</p>
       <h2>${esc(v.name)} <span lang="ja">${esc(v.jp)}</span></h2>
@@ -881,6 +881,14 @@ $('#taichi-list').innerHTML = TAICHI_VIDEOS.map(v => `<article class="card tc-vi
       </ul>
     </div>
   </article>`).join('');
+
+// Yudansha: clips from our students' black belt gradings (Karate students), each playing in the app.
+// preload="none" so nothing downloads until a student taps play; one plays at a time.
+$('#yudansha-list').innerHTML = YUDANSHA_VIDEOS.map(v => `<article class="card yd-video">
+    <video controls playsinline preload="none" poster="${esc(mediaUrl(v.poster))}" src="${esc(mediaUrl(v.file))}" aria-label="${esc(v.name)}: ${esc(v.grading)}"></video>
+    <div class="yd-body"><p class="eyebrow"><span lang="ja">${esc(v.jp)}</span> · ${esc(v.grading)} · ${esc(v.length)}</p><h2>${esc(v.name)}</h2></div>
+  </article>`).join('');
+$('#yudansha-list').addEventListener('play', e => $$('#yudansha-list video').forEach(v => { if (v !== e.target) v.pause(); }), true);
 
 let heroTimer;
 function heroSlides() {
