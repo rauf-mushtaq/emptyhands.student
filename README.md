@@ -13,6 +13,7 @@ The app for EmptyHands KaraTe School students: an account, the year's dojo calen
 - **EmptyHands chats** (once accepted), with four channels: **Notices** (only Sensei can post), **Group chat** (everyone), **Training journal** (students share what they practised) and **Message Sensei** (private). Sensei's posts show in bold. A **Recommended channel** card links to the Shotokan Karate Academy YouTube channel; set its address in `js/config.js` (`RECOMMENDED`).
 - **Homework** set by Sensei, for everyone, a group or one student. Students tick it off; Sensei sees who has.
 - **Syllabus**: the 10th Kyu to Shodan summary sheet (`assets/syllabus/`, rendered from `assets/docs/EmptyHands-Syllabus.pdf`).
+- **Recommended products** (Tai Chi students): kit we recommend, grouped by category (first: Tai Chi slippers). Each product opens its shop page. The list is `PRODUCT_CATEGORIES` in `js/products.js`.
 - **Yudansha** (Karate students): clips from our students' black belt gradings, played in the app. The list is `YUDANSHA_VIDEOS` in `js/videos.js`; the files are in `assets/video/` and their covers in `assets/img/yudansha/`.
 - **Key dates & days off** listed under the calendar: closures, gradings, black-belt classes and any notes.
 - **Profile**: edit details, sign out or delete the account.

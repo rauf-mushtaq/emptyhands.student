@@ -3,6 +3,7 @@ import { COACH_URL, STUDENT_URL, SITE_URL, OWNER_EMAILS, RECOMMENDED, PAYPAL_AUT
 import { NATIVE, pushState, enablePush, onPushTap, shareFile, printPage, onBack, leaveApp, onResume } from './native.js';
 import { webPushReady, webPushToken } from './webpush.js';
 import { VIDEO_GROUPS, videoUrl, TAICHI_VIDEOS, YUDANSHA_VIDEOS, mediaUrl } from './videos.js';
+import { PRODUCT_CATEGORIES } from './products.js';
 import {
   $, $$, esc, TYPES, GRADES, AUDIENCES, CLASS_CHATS, CLASS_JOURNALS, classesFor, classChatName, renderYear, legendHTML, upcoming, loadCalendar, messageHTML, wireEdits, editing, licenceHTML, taichiRecordHTML, taichiLevelName, studentNoText, MEDALS, medalHTML, threadId, senseiList,
   calendarYears, isRelevant, noticeIsFor, homeworkIsFor, myAudiences, longDate, shortDate, whenText, timeAgo, todayKey, icsFor, download,
@@ -10,7 +11,7 @@ import {
   monthKey, monthName, countsAsPaid, paysPerLesson, payMethod, keyOf, LICENCE_BELTS, dateOf,
 } from './common.js';
 
-const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'yudansha', 'taichi', 'pay', 'licence', 'taichirecord', 'results', 'medals', 'attendance', 'profile'];
+const VIEWS = ['home', 'calendar', 'menu', 'homework', 'syllabus', 'videos', 'yudansha', 'taichi', 'products', 'pay', 'licence', 'taichirecord', 'results', 'medals', 'attendance', 'profile'];
 const state = {
   user: null, profile: null, notices: [], thread: [], chat: null, cal: null,
   group: [], journal: [], homework: [], awards: [], channel: 'notices',
@@ -890,6 +891,13 @@ $('#yudansha-list').innerHTML = YUDANSHA_VIDEOS.map(v => `<article class="card y
   </article>`).join('');
 $('#yudansha-list').addEventListener('play', e => $$('#yudansha-list video').forEach(v => { if (v !== e.target) v.pause(); }), true);
 
+// Recommended products (Tai Chi students): a section per category; each card opens the shop page.
+$('#product-groups').innerHTML = PRODUCT_CATEGORIES.map(c => `<section class="kata-group"><h2>${esc(c.name)}</h2>
+  <div class="prod-grid">${c.items.map(x => `<a class="card prod-card" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.name)}: see it on ${esc(x.shop)}">
+    <span class="prod-img"><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+    <span class="prod-body"><b>${esc(x.name)}</b><small>${esc(x.note)}</small><span class="btn btn--sm">See it on ${esc(x.shop)} <span aria-hidden="true">↗</span></span></span>
+  </a>`).join('')}</div></section>`).join('');
+
 let heroTimer;
 function heroSlides() {
   const p = state.profile;
@@ -956,6 +964,7 @@ function drawHome() {
   // Tai Chi students have a Tai Chi record; the belt licence is for Karate (shown unless they only do other classes)
   const karate = !classesFor(p).length || classesFor(p).includes('karate');
   $('#quick-taichirecord').hidden = !taichi; $('#side-taichirecord').hidden = !taichi;
+  $('#quick-products').hidden = !taichi; $('#side-products').hidden = !taichi;   // Recommended products: Tai Chi kit
   $('#quick-licence').hidden = !karate; $('#side-licence').hidden = !karate;
   $$('[data-karate-only]').forEach(el => { el.hidden = !karate; });   // Karate only: syllabus, gradings and Karate videos
   drawHero();
