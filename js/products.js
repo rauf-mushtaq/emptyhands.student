@@ -6,5 +6,8 @@ export const PRODUCT_CATEGORIES = [
     { name: 'Steppli slip-on shoes', shop: 'Amazon', url: 'https://www.amazon.co.uk/dp/B0D2TPZZDH',
       image: 'https://m.media-amazon.com/images/I/61C2yfn4E5L._AC_SL500_.jpg',
       note: 'Light slip-ons with a thin, flexible sole, so you can feel the floor. Lots of colours and sizes.' },
+    { name: 'Yatong Kung Fu slippers', shop: 'Amazon', url: 'https://www.amazon.co.uk/dp/B09BVSNVXC',
+      image: 'https://m.media-amazon.com/images/I/61ZKeTo734L._AC_SL500_.jpg',
+      note: 'Traditional all-black canvas slippers with a rubber sole, made for Kung Fu and Tai Chi.' },
   ] },
 ];
