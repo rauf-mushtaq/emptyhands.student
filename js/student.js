@@ -1308,7 +1308,7 @@ function resultHTML(r) {
           <span class="res-bar" role="img" aria-label="${label}: ${v} out of ${max}"><i class="${min !== null && v < min ? 'is-low' : ''}" style="width:${v / max * 100}%"></i>${min !== null ? `<b class="res-min" style="left:${min / max * 100}%"></b>` : ''}</span>
           <strong>${v}<small>/${max}</small></strong></div>`;
       }).join('')}
-      ${marks.length ? `<p class="res-avg"><span>Average <b>${Math.round((r.average || 0) * 10) / 10}</b> out of ${max}</span>${min !== null ? `<span class="res-key"><b class="res-min-key"></b> Minimum for this grade: ${min}</span>` : ''}</p>` : ''}
+      ${marks.length ? `<p class="res-avg"><span>Average <b>${Math.round((r.average || 0) * 100) / 100}</b> out of ${max}</span>${min !== null ? `<span class="res-key"><b class="res-min-key"></b> Minimum for this grade: ${min}</span>` : ''}</p>` : ''}
       ${r.comments ? `<blockquote class="res-comment">${esc(r.comments)}<cite>Sensei</cite></blockquote>` : ''}
     </div>
   </article>`;
