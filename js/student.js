@@ -254,6 +254,7 @@ function onProfile(p) {
   const oldBelt = state.profile.grade;
   state.profile = { ...state.profile, ...p };
   if (blocked(p)) { stopAll(); return; }
+  fillSender();                                    // e.g. Sensei corrected the name
   if (state.member) { watchGroups(); watchClassChats(); }
   fillProfile($('#form-profile'), state.profile);
   drawSideSub();                                   // e.g. a student number handed out when Sensei accepts
@@ -512,11 +513,18 @@ $('.channels').addEventListener('click', e => {
   box.classList.remove('fade-in'); void box.offsetWidth; box.classList.add('fade-in');
 });
 
+// "Sending as": the student's name, or their parent's. Messages must carry one of these exactly
+// (the database checks), so the list follows the profile, keeping the choice made.
 function fillSender() {
   const p = state.profile;
   const sel = $('#chat-from');
   const opts = [p.name, ...(p.guardian ? [p.guardian + ' (parent)'] : [])];
+  const key = JSON.stringify(opts);
+  if (sel.dataset.opts === key) return;
+  const was = sel.selectedIndex;
   sel.innerHTML = opts.map(o => `<option>${esc(o)}</option>`).join('');
+  sel.dataset.opts = key;
+  if (was > 0 && was < opts.length) sel.selectedIndex = was;
   $('#chat-from-wrap').hidden = opts.length < 2;
 }
 
